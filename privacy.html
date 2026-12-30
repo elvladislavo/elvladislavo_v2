@@ -7,48 +7,16 @@
 <meta name="description" content="Jak elvladislavo przetwarza dane osobowe przesłane przez formularz kontaktowy i e-mailem.">
 <link rel="canonical" href="https://elvladislavo.com/privacy.html">
 <meta name="robots" content="index, follow">
-<meta name="theme-color" content="#0A0A0B">
-<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#FFFFFF">
+<meta name="color-scheme" content="light">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="assets/favicon.ico" sizes="48x48">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<!-- Type is served from this origin and preloaded: a font that arrives
-     after first paint re-wraps every headline on the way in. -->
-<link rel="preload" href="assets/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/fonts.css">
-<link rel="stylesheet" href="css/style.css?v=2">
-<style>
-  .doc { position: relative; max-width: 74ch; padding-top: calc(var(--nav-h) + clamp(3rem, 8vw, 6rem)); }
-  /* A long read sits over the reaction, so the column carries its own ink. */
-  .doc::before {
-    content: ""; position: absolute; inset: 0 clamp(-3rem, -5vw, -1.5rem);
-    z-index: -1; pointer-events: none;
-    background: rgba(10, 10, 11, .66);
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
-    mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
-  }
-  .doc h1 { font-size: clamp(2.2rem, 6vw, 4rem); margin-bottom: .8rem; }
-  .doc h1 em { font-family: var(--f-serif); font-style: italic; font-weight: 400; color: var(--red); font-size: 1.06em; }
-  .doc h2 { font-size: clamp(1.15rem, 2vw, 1.5rem); margin: 2.6rem 0 .7rem; letter-spacing: -.025em; }
-  .doc h2::before { content: attr(data-n); font: 700 .74rem/1 var(--f-mono); color: var(--red);
-                    display: block; margin-bottom: .5rem; letter-spacing: .16em; }
-  .doc p, .doc li { color: var(--bone-2); font-size: 1rem; }
-  .doc p + p { margin-top: .8rem; }
-  .doc ul { margin-top: .7rem; display: grid; gap: .45rem; }
-  .doc li { padding-left: 1.2rem; position: relative; }
-  .doc li::before { content: "—"; position: absolute; left: 0; color: var(--red); }
-  .doc__meta { font: 400 .78rem/1.5 var(--f-mono); color: var(--mut);
-               padding-bottom: 1.4rem; margin-bottom: 2rem; border-bottom: 1px solid var(--hair); }
-  .doc a { color: var(--red); text-decoration: underline; text-underline-offset: 3px; }
-  .doc__back { display: inline-flex; align-items: center; gap: .6rem; margin-top: 3rem;
-               font: 700 .9rem/1 var(--f-sans); }
-  .doc__back i { font-style: normal; transition: transform .4s var(--e-snap); }
-  .doc__back:hover i { transform: translateX(-.3rem); }
-</style>
+<link rel="preload" href="assets/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/fonts.css?v=3">
+<link rel="stylesheet" href="css/style.css?v=3">
 <script>
 (function(){
-  if ('scrollRestoration' in history && !location.hash) history.scrollRestoration = 'manual';
   var d=document.documentElement;d.className=d.className.replace('no-js','js');
 var l=null;try{l=localStorage.getItem('elv-lang');}catch(e){}
 if(l!=='pl'&&l!=='en'&&l!=='ru'){var nl=navigator.language||'';l=/^pl\b/i.test(nl)?'pl':/^ru\b/i.test(nl)?'ru':'en';}d.lang=l;})();
@@ -56,28 +24,20 @@ if(l!=='pl'&&l!=='en'&&l!=='ru'){var nl=navigator.language||'';l=/^pl\b/i.test(n
 </head>
 <body>
 
-<div class="bz" id="bz" aria-hidden="true">
-  <canvas id="bzCanvas" width="2" height="2"></canvas>
-  <div class="bz__veil"></div>
-</div>
-<div class="grain" aria-hidden="true"></div>
-
-<header class="nav is-stuck">
-  <a class="nav__logo" href="./" aria-label="elvladislavo — home">
-    <span class="nav__word">elvladislavo</span>
-  </a>
-  <div class="nav__right">
-    <div class="lang" role="group" aria-label="Language / Język">
-      <button type="button" class="lang__btn" data-lang="pl">PL</button>
-      <span class="lang__sep" aria-hidden="true">|</span>
-      <button type="button" class="lang__btn" data-lang="en">EN</button>
-      <span class="lang__sep" aria-hidden="true">|</span>
-      <button type="button" class="lang__btn" data-lang="ru">RU</button>
+<header class="nav">
+  <div class="wrap nav__grid">
+    <a class="nav__logo" href="./" aria-label="elvladislavo — home">elvladislavo</a>
+    <div class="nav__right">
+      <div class="lang" role="group" aria-label="Language / Język">
+        <button type="button" class="lang__btn" data-lang="pl">PL</button>
+        <button type="button" class="lang__btn" data-lang="en">EN</button>
+        <button type="button" class="lang__btn" data-lang="ru">RU</button>
+      </div>
     </div>
   </div>
 </header>
 
-<main class="sec doc">
+<main class="wrap grid doc">
 
 <!-- ─────────────────────────────────────────────────────────────────────
      TODO before launch: replace [LEGAL NAME] and [ADDRESS] below with the
@@ -126,7 +86,7 @@ if(l!=='pl'&&l!=='en'&&l!=='ru'){var nl=navigator.language||'';l=/^pl\b/i.test(n
   <h2 data-n="09">Changes</h2>
   <p>If this policy changes, the date at the top changes with it.</p>
 
-  <a class="doc__back" href="./"><i aria-hidden="true">←</i> Back to elvladislavo</a>
+  <a class="doc__back" href="./">← Back to elvladislavo</a>
 </article>
 
 <article id="doc-pl" lang="pl">
@@ -171,7 +131,7 @@ if(l!=='pl'&&l!=='en'&&l!=='ru'){var nl=navigator.language||'';l=/^pl\b/i.test(n
   <h2 data-n="09">Zmiany</h2>
   <p>Jeśli polityka się zmieni, zmieni się też data na górze.</p>
 
-  <a class="doc__back" href="./"><i aria-hidden="true">←</i> Wróć do elvladislavo</a>
+  <a class="doc__back" href="./">← Wróć do elvladislavo</a>
 </article>
 
 <article id="doc-ru" lang="ru" hidden>
@@ -217,7 +177,7 @@ if(l!=='pl'&&l!=='en'&&l!=='ru'){var nl=navigator.language||'';l=/^pl\b/i.test(n
   <h2 data-n="09">Изменения</h2>
   <p>Если политика изменится, вместе с ней изменится и дата вверху.</p>
 
-  <a class="doc__back" href="./"><i aria-hidden="true">←</i> Вернуться на elvladislavo</a>
+  <a class="doc__back" href="./">← Вернуться на elvladislavo</a>
 </article>
 
 </main>
@@ -244,6 +204,5 @@ if(l!=='pl'&&l!=='en'&&l!=='ru'){var nl=navigator.language||'';l=/^pl\b/i.test(n
   apply(document.documentElement.lang);
 })();
 </script>
-<script src="js/bz.js" defer></script>
 </body>
 </html>

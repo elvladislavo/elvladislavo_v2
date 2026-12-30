@@ -12,9 +12,10 @@ sitemap.xml
 site.webmanifest
 favicon.ico         Root fallback for browsers that ask for it unprompted
 .nojekyll           Stops GitHub Pages running the files through Jekyll
-css/style.css       Design system + every section
-js/script.js        i18n, motion engine, nav, form
-js/bz.js            Belousov–Zhabotinsky reaction behind the page
+css/style.css       Swiss grid: tokens, layout, every section
+css/fonts.css       Inter Tight, self-hosted (Latin, Latin-Ext, Cyrillic)
+js/i18n.js          All copy in PL / EN / RU
+js/site.js          Language switch, nav state, mobile menu, services, form
 assets/             Images, favicons, OG card
 ```
 
@@ -64,7 +65,7 @@ Four things need your input. Everything else is done.
 
 **1 · Email address.** The site uses `hello@elvladislavo.com` throughout.
 If that isn't the address you want, replace it in `index.html` (three places
-plus the JSON-LD), `js/script.js` (the `MAIL` constant), `404.html` and
+plus the JSON-LD), `js/site.js` (the `MAIL` constant), `404.html` and
 `privacy.html`.
 
 **2 · Contact form delivery.** There is no back end. The form validates,
@@ -72,7 +73,7 @@ blocks spam with a honeypot, then composes the message and hands it to the
 visitor's mail client. It works out of the box on a plain static host.
 
 To have it submit directly instead, set one constant near the top of the form
-section in `js/script.js`:
+section in `js/site.js`:
 
 ```js
 var ENDPOINT = 'https://formspree.io/f/xxxxxxx';   // or Basin, or your own handler
@@ -94,14 +95,11 @@ search-and-replace it.
 
 ## Portfolio images
 
-`assets/work-kameralny-*` and `assets/work-zhyvitsa-*` are abstract brand
-panels, not screenshots — built in each project's real palette (Kameralny's
-near-black and warm room light; Zhyvitsa's deep burgundy). They are art
-direction, and the alt text says so.
-
-If you'd rather show real screenshots, drop replacements in at the same names
-and sizes (1200×1500 and 700×875, WebP plus a JPEG fallback) and nothing else
-needs touching — the `<picture>` markup already handles `srcset`/`sizes`.
+The Work section shows real screenshots: `assets/work-kameralny-shot-*` and
+`assets/work-zhyvitsa-shot-*` (AVIF and WebP at 1200 and 2400 wide, JPEG
+fallback). They render in greyscale and turn to colour on hover. To replace
+one, drop new files in at the same names; the `<picture>` markup handles
+`srcset`/`sizes`.
 
 ---
 
@@ -123,7 +121,7 @@ Only a deliberate pick is remembered. An auto-detected language is
 re-detected on every visit, so someone who happens to browse in English once
 is not locked out of Polish forever.
 
-Both languages live in one dictionary at the top of `js/script.js`, keyed by
+All three languages live in one dictionary in `js/i18n.js`, keyed by
 the `data-i18n` attributes in the markup. **Edit copy in the dictionary, not
 in the HTML** — the HTML only holds the Polish strings for the first paint,
 and changing one without the other makes the two languages drift apart.
@@ -135,91 +133,42 @@ and the head metadata; the detection logic itself needs no change.
 
 ## Notes on how it's built
 
-**Fonts are served from this origin**, declared in `css/fonts.css`: Archivo
-(one variable file carrying both the weight and the width axis the wordmarks
-animate), Instrument Serif (the red italics) and Space Mono (labels and
-numbers), each split into Latin and Latin-Extended by `unicode-range` so
-Polish diacritics cost an English reader nothing. Each file is also subset to
-the characters the site actually renders in both languages — 144 KB in
-`assets/fonts/` against 328 KB of stock subsets — and the two faces that set
-the page's measurements are preloaded in the head.
+**Swiss grid.** One 12-column grid (24 px gutter, margins from 20 to 80 px),
+one typeface, flush-left ragged-right, black on white with a single red
+(`#E30613`, 4.6:1 on white). Every section follows the same rule: its label
+sits in columns 1–3 and everything else starts at column 4. Below 900 px it
+all stacks into one column. The tokens (colours, type scale, gutter, margin)
+are at the top of `css/style.css`.
 
-If the copy ever gains characters outside that set (another language, unusual
-punctuation), they fall back to the system font: re-subset from the full
-families rather than editing `css/fonts.css` by hand.
+**Fonts are served from this origin**, declared in `css/fonts.css`: Inter
+Tight, one variable file per script (Latin, Latin-Extended for Polish,
+Cyrillic for Russian), so a reader downloads only the alphabet on screen.
+The Latin file is preloaded. `404.html` is the exception: a host serves it
+for any missing URL at any depth, so it loads no file of its own and renders
+in the system stack (Helvetica / Arial).
 
-They used to come from Google Fonts, which costs two extra DNS lookups and
-two TLS handshakes before a glyph is even requested. On a phone those can
-finish after the page is already on screen, and the swap re-wrapped every
-headline — two lines becoming three, mid-scroll. Self-hosted, they arrive
-with the page. `404.html` is the exception: a host serves it for any missing URL at any
-depth, so it can load no file of its own — relative paths would resolve
-against the wrong folder — and it renders in the system stack.
+**No motion engine.** The page stays still: the only transitions are a
+greyscale-to-colour change on the portfolio images, the arrow nudging on
+row links and the accordion sign, and all of them stop under
+`prefers-reduced-motion`.
 
-**The background** is a Belousov–Zhabotinsky reaction — the real chemistry,
-solved as a two-variable Oregonator on a periodic grid in `js/bz.js` — painted
-onto one fixed canvas behind every section. The grid is sized from the
-viewport (a cell is about 4 px, 3 px on phones), so the spirals keep one scale
-on a phone and on a desktop.
-
-Two dials sit at the top of `js/bz.js`, right under the model constants:
-
-```js
-var SPEED = 1.15; // 1 was the original pace · 0.5 half · 2 double
-var SCALE = 1;   // 1 as shipped · 1.5 a larger, cheaper pattern · 0.7 finer
-var HOLD  = 0;   // 0 moves on arrival · a number of ms holds the first
-                 //   frame still until the visitor touches the page
-```
-
-`SPEED` is a rate, not a step count, so fractions work and the waves travel at
-the same speed on every machine. The loop owes itself steps by the clock and
-pays off as many as fit in a 5 ms slice of each frame, so a frame costs the
-same whatever the device — a slow one simply sees the waves move slower, and
-the simulation can never hold up a scroll. It starts only after the page has
-loaded — the medium matures behind the site's own loader and the waves are
-already moving when the wipe clears — pauses in a background tab, and holds
-one still frame under `prefers-reduced-motion`.
-
-Three dials in `css/style.css` (`:root`) decide how it sits under the type —
-`--bz-veil` (how much ink covers the waves), `--bz-blur` (how soft they are)
-and `--bz-fade` (brightness). Raise `--bz-veil` for calmer, lower it for
-louder. Above the canvas, every dark section lays down a flat scrim and the
-blocks that carry copy add a soft ink halo, so no sharp edge ever lands behind
-a line of text. `js/bz.js` is dropped in by `index.html` and `privacy.html`;
-`404.html` stays self-contained by design and keeps its own glow.
-
-**Type settles before it is shown.** Headlines are sized in `ch` and set with
-`text-wrap: balance`, so they re-wrap the instant the web font lands — two
-lines become one. On a first visit the loader covers that; on a reload the
-loader is skipped, so the reveal waits for the three faces that set the
-measurements (`whenFontsReady` in `js/script.js`), capped at 900 ms so a slow
-network can never hold the page. A reload also starts at the top rather than
-where you left off: `history.scrollRestoration` is set to `manual` in the head
-of `index.html`, except when the URL carries an anchor.
-
-**Motion** runs on one `requestAnimationFrame` loop that sleeps as soon as
-everything settles — no permanently running timers. Scroll work reads all
-layout in one pass, then writes, so nothing thrashes. Reveals use
-`IntersectionObserver` and unobserve after firing. Only `transform`, `opacity`
-and custom properties are animated.
-
-**`prefers-reduced-motion`** is honoured properly: the intro is skipped, the
-custom cursor is off, parallax stops, and every element renders in its final
-state rather than being hidden.
+**First paint.** The markup ships in Polish. For an EN or RU visitor the
+head script marks the page and it is held for one frame until `js/site.js`
+has swapped the copy, with a 1.2 s fail-safe so a script failure can never
+leave the page blank.
 
 **Accessibility.** Semantic landmarks, one `h1`, ordered headings, visible
 2px focus rings, labelled inputs, `aria-expanded` on the accordion and menu,
-`role="alert"` on field errors, a skip link, and headings split by word rather
-than by character so screen readers still read them normally.
+`role="alert"` on field errors, a skip link, 44 px touch targets.
 
 **SEO.** Unique title and description per language, canonical, `hreflang`
 alternates, Open Graph and Twitter cards, and JSON-LD describing the studio,
 its services, price floors and both real projects. The copy claims a strong
 technical foundation and never promises rankings.
 
-**Performance.** No libraries. WebP with JPEG fallback, `srcset`/`sizes`,
-lazy loading below the fold, explicit `width`/`height` on images so nothing
-shifts as they land.
+**Performance.** No libraries, no framework. AVIF/WebP with JPEG fallback,
+`srcset`/`sizes`, lazy loading below the fold, explicit `width`/`height` on
+images so nothing shifts as they land.
 
 ---
 
